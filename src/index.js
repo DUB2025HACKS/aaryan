@@ -574,6 +574,102 @@ function truncateText(text, maxLength) {
 }
 
 /**
+ * Resolver for the edit difficulty/time panel (UI Kit 2)
+ * This function provides any necessary data to the frontend component
+ * In UI Kit 2, resolvers handle server-side operations
+ */
+export async function editDifficultyTimeResolver() {
+  // No additional data needed from backend for this simple form
+  // The frontend component will load issue data directly via requestJira
+  // This follows UI Kit 2 pattern where frontend handles Jira API calls
+  return {
+    props: {}
+  };
+}
+
+/**
+ * Rovo Action: Edit issue labels for difficulty and time
+ * This allows users to update existing issues with new difficulty and time labels
+ */
+export async function editIssueLabelsAction(payload) {
+  try {
+    const { issueKey, difficulty, timeEstimate } = payload;
+
+    // Validate inputs
+    if (!issueKey || !difficulty || !timeEstimate) {
+      return {
+        success: false,
+        message: 'Missing required fields. Please provide issue key, difficulty, and time estimate.'
+      };
+    }
+
+    // Validate difficulty level
+    const validDifficulties = ['Easy', 'Medium', 'Hard'];
+    if (!validDifficulties.includes(difficulty)) {
+      return {
+        success: false,
+        message: `Invalid difficulty level. Must be one of: ${validDifficulties.join(', ')}`
+      };
+    }
+
+    // Get current issue data
+    const response = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}`);
+    if (!response.ok) {
+      throw new Error(`Failed to get issue: ${response.status}`);
+    }
+
+    const issue = await response.json();
+    const currentLabels = issue.fields.labels || [];
+
+    // Remove old difficulty and time labels
+    const filteredLabels = currentLabels.filter(label => 
+      !label.startsWith('Difficulty:') && !label.startsWith('Time:')
+    );
+
+    // Add new labels (remove spaces from time estimate for label format)
+    const newLabels = [
+      ...filteredLabels,
+      `Difficulty:${difficulty}`,
+      `Time:${timeEstimate.replace(/\s+/g, '')}`
+    ];
+
+    // Update the issue with new labels
+    const updateResponse = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}`, {
+      method: 'PUT',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        fields: {
+          labels: newLabels
+        }
+      })
+    });
+
+    if (!updateResponse.ok) {
+      const errorData = await updateResponse.json();
+      throw new Error(`Failed to update issue: ${errorData.errorMessages?.join(', ') || updateResponse.status}`);
+    }
+
+    return {
+      success: true,
+      message: `Successfully updated issue ${issueKey} with difficulty: ${difficulty} and time: ${timeEstimate}`,
+      issueKey: issueKey,
+      difficulty: difficulty,
+      timeEstimate: timeEstimate
+    };
+
+  } catch (error) {
+    return {
+      success: false,
+      message: `Failed to update issue: ${error.message}`,
+      error: error.message
+    };
+  }
+}
+
+/**
  * Converts text with newlines into Atlassian Document Format (ADF)
  * Properly handles paragraphs and formatting
  */
