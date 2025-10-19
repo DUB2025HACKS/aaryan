@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Ticket Agent</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #0052cc;
+            margin-bottom: 20px;
+        }
+        .description {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .feature-request {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            resize: vertical;
+        }
+        .feature-request:focus {
+            outline: none;
+            border-color: #0052cc;
+        }
+        .submit-btn {
+            background-color: #0052cc;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+        .submit-btn:hover {
+            background-color: #0041a3;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            border-left: 4px solid #0052cc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎫 Dream Ticket Agent</h1>
+        <p class="description">
+            Enter your feature request below and let our AI agent automatically break it down into Jira stories and sub-tasks with effort estimates.
+        </p>
+        
+        <form id="ticketForm">
+            <label for="featureRequest">Feature Request:</label>
+            <textarea 
+                id="featureRequest" 
+                name="featureRequest" 
+                class="feature-request"
+                placeholder="Describe the feature you want to implement..."
+                required
+            ></textarea>
+            
+            <button type="submit" class="submit-btn">Generate Tickets</button>
+        </form>
+        
+        <div id="result" class="result" style="display: none;">
+            <h3>Generated Tickets</h3>
+            <div id="resultContent"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('ticketForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const featureRequest = document.getElementById('featureRequest').value;
+            const resultDiv = document.getElementById('result');
+            const resultContent = document.getElementById('resultContent');
+            
+            // Show loading state
+            resultContent.innerHTML = '<p>Processing your request...</p>';
+            resultDiv.style.display = 'block';
+            
+            try {
+                // This would typically call the Forge app's Rovo action
+                // For now, we'll show a placeholder response
+                resultContent.innerHTML = `
+                    <p><strong>Feature Request:</strong> ${featureRequest}</p>
+                    <p><em>Note: This is a placeholder. In a real implementation, this would call the Rovo action to generate the actual tickets.</em></p>
+                `;
+            } catch (error) {
+                resultContent.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        });
+    </script>
+</body>
+</html>

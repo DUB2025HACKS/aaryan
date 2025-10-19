@@ -1,0 +1,32 @@
+{
+  "name": "dream-ticket-agent",
+  "version": "1.0.0",
+  "description": "AI-powered ticket creation using Rovo Agent for Atlassian Forge",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "forge tunnel",
+    "deploy": "forge deploy",
+    "install": "forge install",
+    "lint": "eslint src/",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@forge/api": "^3.0.0",
+    "@forge/ui": "^3.0.0"
+  },
+  "devDependencies": {
+    "@forge/cli": "^3.0.0",
+    "eslint": "^8.0.0",
+    "jest": "^29.0.0"
+  },
+  "keywords": [
+    "atlassian",
+    "forge",
+    "jira",
+    "rovo",
+    "ai",
+    "ticket-creation"
+  ],
+  "author": "Dream Ticket Agent Team",
+  "license": "MIT"
+}
